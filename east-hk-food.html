@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>食在何方</title>
+  <style>
+    :root {
+      --bg-page: #f4f8fc;
+      --bg-card: #ffffff;
+      --primary: #1a66cc;
+      --primary-hover: #1452a3;
+      --primary-light: #e8f1fb;
+      --primary-mid: #c6dcf7;
+      --text-main: #182b44;
+      --text-sub: #536884;
+      --border-color: #dce7f5;
+      --star-color: #f59e0b;
+      --danger: #d9383a;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 8px rgba(26, 102, 204, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang HK", "Noto Sans TC", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    /* 頂部導覽列 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(26, 102, 204, 0.04);
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .btn-header {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-header.secondary {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* 主容器（適合手機寬度） */
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+
+    /* 搜尋與篩選區 */
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary);
+    }
+
+    .filter-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .chip-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      padding: 7px 14px;
+      font-size: 14px;
+      border-radius: 20px;
+      border: 1px solid var(--primary-mid);
+      background: #fff;
+      color: var(--primary);
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .result-count {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .sort-select {
+      padding: 6px 10px;
+      font-size: 13px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    /* 餐廳清單卡片 */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .card:active {
+      transform: scale(0.99);
+      border-color: var(--primary);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tag-area {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .tag-cuisine {
+      background: #f0f5fa;
+      color: #365680;
+    }
+
+    .tag-type {
+      background: #eef4fc;
+      color: #24538d;
+      border: 1px solid var(--primary-mid);
+    }
+
+    .card-rating {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .star {
+      color: var(--star-color);
+    }
+
+    .rating-count {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-sub);
+    }
+
+    /* 詳細頁面 */
+    .detail-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .detail-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .service-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .detail-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text-sub);
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
+    }
+
+    .detail-meta strong {
+      color: var(--text-main);
+    }
+
+    /* 評價區 */
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .review-card {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .review-user {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .review-date {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .review-stars {
+      font-size: 14px;
+      color: var(--star-color);
+      margin-bottom: 6px;
+    }
+
+    .review-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .review-tag {
+      font-size: 11px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .review-text {
+      font-size: 14px;
+      color: var(--text-main);
+      white-space: pre-wrap;
+    }
+
+    /* 表單設計 */
+    .form-card {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .required {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 15px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--text-main);
+      outline: none;
+      font-family: inherit;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .form-textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .radio-option input {
+      accent-color: var(--primary);
+      width: 17px;
+      height: 17px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .btn-submit:active {
+      background: var(--primary-hover);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-sub);
+      font-size: 14px;
+      background: #fff;
+      border: 1.5px dashed var(--primary-mid);
+      border-radius: var(--radius);
+    }
+
+    .empty-state.clickable {
+      cursor: pointer;
+      color: var(--primary);
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .empty-state.clickable:active {
+      background-color: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-main);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 200;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* 資料備份與還原工具列 */
+    .backup-bar {
+      max-width: 600px;
+      margin: 24px auto 0;
+      padding: 14px 16px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .backup-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .backup-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-backup {
+      flex: 1 1 140px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-light);
+      border: 1px solid var(--primary-mid);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-backup:active {
+      background: #d8e8fa;
+      border-color: var(--primary);
+    }
+
+    /* 確認視窗（避免使用原生 confirm） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 43, 68, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 300;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: var(--radius);
+      padding: 20px 18px 16px;
+      box-shadow: 0 10px 30px rgba(24, 43, 68, 0.18);
+      border: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .modal-message {
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn-modal {
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-modal-cancel {
+      background: #ffffff;
+      color: var(--text-sub);
+    }
+
+    .btn-modal-confirm {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand" id="headerTitle">食在何方</div>
+    <button type="button" class="btn-header" id="headerActionBtn">+ 新增餐廳</button>
+  </header>
+
+  <main>
+    <!-- 視圖 1：主頁（搜尋餐廳清單） -->
+    <section id="viewHome" class="view active">
+      <input
+        type="search"
+        id="searchInput"
+        class="search-box"
+        placeholder="搜尋餐廳名稱、菜式、餐廳類型或評價標籤..."
+      />
+
+      <div class="filter-label">大區篩選</div>
+      <div class="chip-scroll" id="regionChips"></div>
+
+      <div class="filter-label">分區篩選</div>
+      <div class="chip-scroll" id="districtChips"></div>
+
+      <div id="subAreaFilterWrap" style="display:none;">
+        <div class="filter-label">小區篩選</div>
+        <div class="chip-scroll" id="subAreaChips"></div>
+      </div>
+
+      <div class="filter-label">菜式篩選</div>
+      <div class="chip-scroll" id="cuisineChips"></div>
+
+      <div class="controls-row">
+        <div class="result-count" id="resultCount">共 0 間餐廳</div>
+        <select id="sortSelect" class="sort-select" aria-label="排序方式">
+          <option value="rating">最高評分</option>
+          <option value="reviews">最多評價</option>
+          <option value="newest">最新新增</option>
+        </select>
+      </div>
+
+      <div class="card-list" id="restaurantList"></div>
+
+      <!-- 資料備份與還原工具列（僅在主頁顯示） -->
+      <div class="backup-bar" aria-label="資料備份與還原">
+        <div class="backup-title">資料備份與還原（本機 localStorage）</div>
+        <div class="backup-actions">
+          <button type="button" class="btn-backup" id="exportDataBtn">匯出資料 (JSON)</button>
+          <button type="button" class="btn-backup" id="importDataBtn">匯入資料</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 視圖 2：餐廳詳細頁面 -->
+    <section id="viewDetail" class="view">
+      <div id="detailContent"></div>
+
+      <div class="detail-box">
+        <div class="section-title" id="reviewsTitle">用戶純文字評價</div>
+        <div id="reviewList"></div>
+      </div>
+
+      <div class="form-card">
+        <div class="section-title">新增純文字評價</div>
+        <form id="reviewForm">
+          <div class="form-group">
+            <label class="form-label" for="revUser">暱稱<span class="required">*</span></label>
+            <input type="text" id="revUser" class="form-input" placeholder="例如：太古上班族" required maxlength="20" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="revRating">評分星級<span class="required">*</span></label>
+            <select id="revRating" class="form-select" required>
+              <option value="5">★★★★★（5 星 - 極力推薦）</option>
+              <option value="4" selected>★★★★☆（4 星 - 不錯）</option>
+              <option value="3">★★★☆☆（3 星 - 一般）</option>
+              <option value="2">★★☆☆☆（2 星 - 較差）</option>
+              <option value="1">★☆☆☆☆（1 星 - 不推薦）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="revTags">評價標籤（以逗號分隔，選填）</label>
+            <input type="text" id="revTags" class="form-input" placeholder="例如：經濟實惠, 上菜快, 份量充足" maxlength="50" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="revComment">簡短評論<span class="required">*</span></label>
+            <textarea id="revComment" class="form-textarea" placeholder="請分享食物味道、等候時間或性價比..." required maxlength="300"></textarea>
+          </div>
+          <button type="submit" class="btn-submit">發佈評價</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 視圖 3：新增餐廳 -->
+    <section id="viewAdd" class="view">
+      <div class="form-card">
+        <div class="section-title">新增餐廳</div>
+        <form id="addRestaurantForm">
+          <div class="form-group">
+            <label class="form-label" for="addName">餐廳名稱<span class="required">*</span></label>
+            <input type="text" id="addName" class="form-input" placeholder="例如：好味茶餐廳" required maxlength="40" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="addRegion">大區<span class="required">*</span></label>
+            <select id="addRegion" class="form-select" required></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="addDistrict">分區<span class="required">*</span></label>
+            <select id="addDistrict" class="form-select" required></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="addSubArea">小區<span class="required">*</span></label>
+            <select id="addSubArea" class="form-select" required></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="addAddress">地址或地標文字（純文字）<span class="required">*</span></label>
+            <input type="text" id="addAddress" class="form-input" placeholder="例如：北角英皇道近新光戲院對面" required maxlength="80" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="addCuisine">菜式類型<span class="required">*</span></label>
+            <select id="addCuisine" class="form-select" required></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="addRestaurantType">餐廳類型<span class="required">*</span></label>
+            <select id="addRestaurantType" class="form-select" required></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">供應方式<span class="required">*</span></label>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="serviceType" value="只限堂食" required />
+                只限堂食
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="serviceType" value="只限外賣" />
+                只限外賣
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="serviceType" value="堂食及外賣" checked />
+                堂食及外賣
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">儲存並新增餐廳</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- 自訂確認對話框 -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="confirmModalTitle">確認還原資料</div>
+      <div class="modal-message" id="confirmModalMessage"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal btn-modal-cancel" id="confirmCancelBtn">取消</button>
+        <button type="button" class="btn-modal btn-modal-confirm" id="confirmOkBtn">確認還原</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 常數設定：分層地區資料結構 REGIONS（大區 -> 分區 -> 小區）
+    // =========================================================================
+    const REGIONS = {
+      '香港島': {
+        '東區': ['天后', '炮台山', '北角', '鰂魚涌', '太古', '西灣河', '筲箕灣', '柴灣', '小西灣'],
+        '灣仔區': ['銅鑼灣', '灣仔', '跑馬地'],
+        '中西區': ['中環', '上環', '西環']
+      },
+      '九龍': {
+        '油尖旺區': ['尖沙咀', '佐敦', '油麻地', '旺角'],
+        '九龍城區': ['九龍城', '紅磡', '土瓜灣', '何文田'],
+        '觀塘區': ['觀塘', '九龍灣', '藍田']
+      },
+      '新界': {
+        '沙田區': ['沙田', '大圍', '火炭', '馬鞍山']
+      }
+    };
+
+    const CUISINES = [
+      '全部', '茶餐廳', '快餐店', '粉麵', '車仔麵', '日式', '台式', '點心', '西式', '小食外賣'
+    ];
+
+    const RESTAURANT_TYPES = [
+      '獨立小店', '連鎖快餐店', '茶餐廳', '酒樓／中菜館', '西餐廳', '咖啡店', '外賣專門店', '小食檔'
+    ];
+
+    // =========================================================================
+    // 資料讀寫層 (Data Layer)
+    // 日後如要改用 Supabase，只需改寫此物件內的方法為 async fetch/SDK 呼叫即可
+    // =========================================================================
+    const DataService = {
+      STORAGE_KEY: 'hk_food_restaurants_v2',
+
+      getRestaurants() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          console.error('讀取資料失敗:', err);
+          return [];
+        }
+      },
+
+      getRestaurantById(id) {
+        return this.getRestaurants().find(r => r.id === id) || null;
+      },
+
+      saveRestaurant(newRestaurant) {
+        const list = this.getRestaurants();
+        const record = {
+          id: 'rest-' + Date.now(),
+          name: (newRestaurant.name || '').trim(),
+          region: newRestaurant.region || '香港島',
+          district: newRestaurant.district || '東區',
+          subArea: newRestaurant.subArea || '',
+          address: (newRestaurant.address || '').trim(),
+          cuisine: newRestaurant.cuisine || '茶餐廳',
+          restaurantType: newRestaurant.restaurantType || '未分類',
+          serviceType: newRestaurant.serviceType || '堂食及外賣',
+          createdAt: Date.now(),
+          reviews: []
+        };
+        list.unshift(record);
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          console.error('儲存資料失敗:', err);
+        }
+        return record;
+      },
+
+      addReview(restaurantId, reviewData) {
+        const list = this.getRestaurants();
+        const target = list.find(r => r.id === restaurantId);
+        if (!target) return null;
+
+        const now = new Date();
+        const dateStr = now.toISOString().slice(0, 10);
+        const review = {
+          id: 'rev-' + Date.now(),
+          user: (reviewData.user || '').trim(),
+          rating: Number(reviewData.rating) || 4,
+          date: dateStr,
+          tags: (reviewData.tags || '')
+            .split(/[,，]/)
+            .map(t => t.trim())
+            .filter(Boolean),
+          comment: (reviewData.comment || '').trim()
+        };
+
+        if (!Array.isArray(target.reviews)) {
+          target.reviews = [];
+        }
+        target.reviews.unshift(review);
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          console.error('儲存評價失敗:', err);
+        }
+        return review;
+      },
+
+      exportAllData() {
+        const list = this.getRestaurants();
+        return JSON.stringify(list, null, 2);
+      },
+
+      importAllData(parsedArray) {
+        if (!Array.isArray(parsedArray)) {
+          throw new Error('匯入檔案格式錯誤：內容必須為餐廳陣列');
+        }
+        const isValid = parsedArray.every(item =>
+          item &&
+          typeof item === 'object' &&
+          typeof item.id === 'string' &&
+          item.id.trim().length > 0 &&
+          typeof item.name === 'string' &&
+          item.name.trim().length > 0 &&
+          Array.isArray(item.reviews)
+        );
+        if (!isValid) {
+          throw new Error('匯入檔案格式錯誤：每筆餐廳資料須包含有效的 id、name 與 reviews 陣列');
+        }
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(parsedArray));
+        return parsedArray.length;
+      }
+    };
+
+    // =========================================================================
+    // 畫面顯示層 (UI Layer)
+    // =========================================================================
+    const state = {
+      currentView: 'home', // 'home' | 'detail' | 'add'
+      selectedRestaurantId: null,
+      searchQuery: '',
+      regionFilter: '香港島',
+      districtFilter: '全部',
+      subAreaFilter: '全部',
+      cuisineFilter: '全部',
+      sortBy: 'rating' // 'rating' | 'reviews' | 'newest'
+    };
+
+    // 工具：計算平均評分
+    function getStats(restaurant) {
+      const reviews = Array.isArray(restaurant.reviews) ? restaurant.reviews : [];
+      const count = reviews.length;
+      if (count === 0) return { avg: 0, count: 0 };
+      const sum = reviews.reduce((acc, r) => acc + Number(r.rating || 0), 0);
+      return { avg: sum / count, count };
+    }
+
+    // 工具：避免 XSS 注入
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str == null ? '' : String(str);
+      return div.innerHTML;
+    }
+
+    // 工具：顯示簡短提示
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // 工具：顯示自訂確認視窗
+    function showConfirmDialog(message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      const msgEl = document.getElementById('confirmModalMessage');
+      const okBtn = document.getElementById('confirmOkBtn');
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+
+      msgEl.textContent = message;
+      modal.classList.add('show');
+
+      const cleanup = () => {
+        modal.classList.remove('show');
+        okBtn.removeEventListener('click', handleOk);
+        cancelBtn.removeEventListener('click', handleCancel);
+        modal.removeEventListener('click', handleBackdrop);
+      };
+
+      const handleOk = () => {
+        cleanup();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+
+      const handleCancel = () => cleanup();
+
+      const handleBackdrop = (e) => {
+        if (e.target === modal) cleanup();
+      };
+
+      okBtn.addEventListener('click', handleOk);
+      cancelBtn.addEventListener('click', handleCancel);
+      modal.addEventListener('click', handleBackdrop);
+    }
+
+    // 切換視圖
+    function switchView(viewName, restaurantId = null) {
+      state.currentView = viewName;
+      state.selectedRestaurantId = restaurantId;
+
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const headerTitle = document.getElementById('headerTitle');
+      const headerBtn = document.getElementById('headerActionBtn');
+
+      if (viewName === 'home') {
+        document.getElementById('viewHome').classList.add('active');
+        headerTitle.textContent = '食在何方';
+        headerBtn.textContent = '+ 新增餐廳';
+        headerBtn.classList.remove('secondary');
+        renderFilters();
+        renderList();
+      } else if (viewName === 'detail') {
+        document.getElementById('viewDetail').classList.add('active');
+        headerTitle.textContent = '餐廳詳情';
+        headerBtn.textContent = '← 返回清單';
+        headerBtn.classList.add('secondary');
+        renderDetail(restaurantId);
+        window.scrollTo(0, 0);
+      } else if (viewName === 'add') {
+        document.getElementById('viewAdd').classList.add('active');
+        headerTitle.textContent = '新增餐廳';
+        headerBtn.textContent = '← 返回清單';
+        headerBtn.classList.add('secondary');
+        window.scrollTo(0, 0);
+      }
+    }
+
+    // 渲染連動篩選按鈕（大區 -> 分區 -> 小區 -> 菜式）
+    function renderFilters() {
+      const regionNames = Object.keys(REGIONS);
+      const regionContainer = document.getElementById('regionChips');
+      regionContainer.innerHTML = regionNames.map(reg => `
+        <button type="button" class="chip ${state.regionFilter === reg ? 'active' : ''}" data-region="${escapeHtml(reg)}">${escapeHtml(reg)}</button>
+      `).join('');
+
+      regionContainer.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.regionFilter = btn.dataset.region;
+          state.districtFilter = '全部';
+          state.subAreaFilter = '全部';
+          renderFilters();
+          renderList();
+        });
+      });
+
+      const districtsMap = REGIONS[state.regionFilter] || {};
+      const districtList = ['全部', ...Object.keys(districtsMap)];
+      const districtContainer = document.getElementById('districtChips');
+      districtContainer.innerHTML = districtList.map(d => `
+        <button type="button" class="chip ${state.districtFilter === d ? 'active' : ''}" data-district="${escapeHtml(d)}">${escapeHtml(d)}</button>
+      `).join('');
+
+      districtContainer.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.districtFilter = btn.dataset.district;
+          state.subAreaFilter = '全部';
+          renderFilters();
+          renderList();
+        });
+      });
+
+      // 當選擇了具體分區時，動態顯示對應小區篩選列
+      const subAreaWrap = document.getElementById('subAreaFilterWrap');
+      const subAreaContainer = document.getElementById('subAreaChips');
+      if (state.districtFilter !== '全部' && Array.isArray(districtsMap[state.districtFilter])) {
+        const subAreas = ['全部', ...districtsMap[state.districtFilter]];
+        subAreaWrap.style.display = 'block';
+        subAreaContainer.innerHTML = subAreas.map(s => `
+          <button type="button" class="chip ${state.subAreaFilter === s ? 'active' : ''}" data-subarea="${escapeHtml(s)}">${escapeHtml(s)}</button>
+        `).join('');
+
+        subAreaContainer.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.subAreaFilter = btn.dataset.subarea;
+            renderFilters();
+            renderList();
+          });
+        });
+      } else {
+        subAreaWrap.style.display = 'none';
+        subAreaContainer.innerHTML = '';
+      }
+
+      const cuisineContainer = document.getElementById('cuisineChips');
+      cuisineContainer.innerHTML = CUISINES.map(c => `
+        <button type="button" class="chip ${state.cuisineFilter === c ? 'active' : ''}" data-cuisine="${escapeHtml(c)}">${escapeHtml(c)}</button>
+      `).join('');
+
+      cuisineContainer.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cuisineFilter = btn.dataset.cuisine;
+          renderFilters();
+          renderList();
+        });
+      });
+    }
+
+    // 渲染主頁餐廳清單
+    function renderList() {
+      const allRestaurants = DataService.getRestaurants();
+      const query = state.searchQuery.trim().toLowerCase();
+
+      let items = allRestaurants.filter(r => {
+        const rRegion = r.region || '香港島';
+        const rDistrict = r.district || '';
+        const rSubArea = r.subArea || '';
+
+        if (state.regionFilter && rRegion !== state.regionFilter) return false;
+        if (state.districtFilter !== '全部' && rDistrict !== state.districtFilter) return false;
+        if (state.subAreaFilter !== '全部' && rSubArea !== state.subAreaFilter) return false;
+        if (state.cuisineFilter !== '全部' && r.cuisine !== state.cuisineFilter) return false;
+
+        if (query) {
+          const reviews = Array.isArray(r.reviews) ? r.reviews : [];
+          const tagText = reviews.flatMap(rev => Array.isArray(rev.tags) ? rev.tags : []).join(' ').toLowerCase();
+          const rType = (r.restaurantType || '未分類').toLowerCase();
+          const match =
+            (r.name || '').toLowerCase().includes(query) ||
+            (r.cuisine || '').toLowerCase().includes(query) ||
+            rType.includes(query) ||
+            rRegion.toLowerCase().includes(query) ||
+            rDistrict.toLowerCase().includes(query) ||
+            rSubArea.toLowerCase().includes(query) ||
+            tagText.includes(query);
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      // 排序
+      items.sort((a, b) => {
+        const statA = getStats(a);
+        const statB = getStats(b);
+        if (state.sortBy === 'rating') {
+          if (statB.avg !== statA.avg) return statB.avg - statA.avg;
+          return statB.count - statA.count;
+        }
+        if (state.sortBy === 'reviews') {
+          if (statB.count !== statA.count) return statB.count - statA.count;
+          return statB.avg - statA.avg;
+        }
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      document.getElementById('resultCount').textContent = `共 ${items.length} 間餐廳`;
+      const container = document.getElementById('restaurantList');
+
+      if (allRestaurants.length === 0) {
+        container.innerHTML = `<div class="empty-state clickable" id="emptyAddTrigger">暫未有餐廳，歡迎點擊新增</div>`;
+        const trigger = document.getElementById('emptyAddTrigger');
+        if (trigger) {
+          trigger.addEventListener('click', () => switchView('add'));
+        }
+        return;
+      }
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="empty-state clickable" id="emptyFilterAddTrigger">找不到符合條件的餐廳，歡迎點擊新增</div>`;
+        const trigger = document.getElementById('emptyFilterAddTrigger');
+        if (trigger) {
+          trigger.addEventListener('click', () => switchView('add'));
+        }
+        return;
+      }
+
+      container.innerHTML = items.map(r => {
+        const { avg, count } = getStats(r);
+        const ratingDisplay = count > 0 ? avg.toFixed(1) : '暫無評分';
+        const areaText = r.subArea ? `${r.district} · ${r.subArea}` : r.district;
+        const rType = r.restaurantType || '未分類';
+        return `
+          <div class="card" data-id="${escapeHtml(r.id)}">
+            <div class="card-title">${escapeHtml(r.name)}</div>
+            <div class="card-tags">
+              <span class="tag tag-area">${escapeHtml(areaText)}</span>
+              <span class="tag tag-cuisine">${escapeHtml(r.cuisine)}</span>
+              <span class="tag tag-type">${escapeHtml(rType)}</span>
+            </div>
+            <div class="card-rating">
+              <span class="star">★</span>
+              <span>${ratingDisplay}</span>
+              <span class="rating-count">(${count} 則評價)</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('click', () => {
+          switchView('detail', card.dataset.id);
+        });
+      });
+    }
+
+    // 渲染餐廳詳細頁
+    function renderDetail(id) {
+      const r = DataService.getRestaurantById(id);
+      if (!r) {
+        switchView('home');
+        return;
+      }
+
+      const { avg, count } = getStats(r);
+      const ratingText = count > 0 ? `${avg.toFixed(1)} ★（共 ${count} 則）` : '暫無評分';
+      const breadcrumbParts = [r.region || '香港島', r.district];
+      if (r.subArea) breadcrumbParts.push(r.subArea);
+      const rType = r.restaurantType || '未分類';
+
+      document.getElementById('detailContent').innerHTML = `
+        <div class="detail-box">
+          <div class="breadcrumb">${breadcrumbParts.map(escapeHtml).join(' &gt; ')}</div>
+          <div class="detail-title">${escapeHtml(r.name)}</div>
+          <div class="service-banner">供應方式：${escapeHtml(r.serviceType)}</div>
+          <div class="detail-meta">
+            <div><strong>地址／地標：</strong>${escapeHtml(r.address)}</div>
+            <div><strong>菜式類型：</strong>${escapeHtml(r.cuisine)}</div>
+            <div><strong>餐廳類型：</strong><span class="tag tag-type">${escapeHtml(rType)}</span></div>
+            <div><strong>平均評分：</strong><span class="star">${ratingText}</span></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('reviewsTitle').textContent = `用戶純文字評價（${count}）`;
+      const reviewListEl = document.getElementById('reviewList');
+      const reviews = Array.isArray(r.reviews) ? r.reviews : [];
+
+      if (count === 0) {
+        reviewListEl.innerHTML = `<div class="empty-state">暫時未有評價，歡迎撰寫第一則評價。</div>`;
+      } else {
+        reviewListEl.innerHTML = reviews.map(rev => {
+          const stars = '★'.repeat(rev.rating) + '☆'.repeat(5 - rev.rating);
+          const tags = Array.isArray(rev.tags) ? rev.tags : [];
+          const tagsHtml = tags.length
+            ? `<div class="review-tags">${tags.map(t => `<span class="review-tag">#${escapeHtml(t)}</span>`).join('')}</div>`
+            : '';
+          return `
+            <div class="review-card">
+              <div class="review-header">
+                <span class="review-user">${escapeHtml(rev.user)}</span>
+                <span class="review-date">${escapeHtml(rev.date)}</span>
+              </div>
+              <div class="review-stars">${stars}</div>
+              ${tagsHtml}
+              <div class="review-text">${escapeHtml(rev.comment)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // 連動更新「新增餐廳表單」的地區下拉選單
+    function syncFormDistrictOptions(selectedRegion, preferredDistrict = null) {
+      const addDistrict = document.getElementById('addDistrict');
+      const districtsMap = REGIONS[selectedRegion] || {};
+      const districtNames = Object.keys(districtsMap);
+      addDistrict.innerHTML = districtNames
+        .map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      if (preferredDistrict && districtNames.includes(preferredDistrict)) {
+        addDistrict.value = preferredDistrict;
+      }
+      syncFormSubAreaOptions(selectedRegion, addDistrict.value);
+    }
+
+    function syncFormSubAreaOptions(selectedRegion, selectedDistrict) {
+      const addSubArea = document.getElementById('addSubArea');
+      const districtsMap = REGIONS[selectedRegion] || {};
+      const subAreas = districtsMap[selectedDistrict] || [];
+      addSubArea.innerHTML = subAreas
+        .map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+    }
+
+    // 初始化表單選項與事件
+    function init() {
+      const addRegion = document.getElementById('addRegion');
+      const addDistrict = document.getElementById('addDistrict');
+      const addCuisine = document.getElementById('addCuisine');
+      const addRestaurantType = document.getElementById('addRestaurantType');
+
+      const regionNames = Object.keys(REGIONS);
+      addRegion.innerHTML = regionNames
+        .map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+      syncFormDistrictOptions(addRegion.value, '東區');
+
+      addRegion.addEventListener('change', () => {
+        syncFormDistrictOptions(addRegion.value);
+      });
+
+      addDistrict.addEventListener('change', () => {
+        syncFormSubAreaOptions(addRegion.value, addDistrict.value);
+      });
+
+      addCuisine.innerHTML = CUISINES.filter(c => c !== '全部')
+        .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+      addRestaurantType.innerHTML = RESTAURANT_TYPES
+        .map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+      // 頂部按鈕
+      document.getElementById('headerActionBtn').addEventListener('click', () => {
+        if (state.currentView === 'home') {
+          switchView('add');
+        } else {
+          switchView('home');
+        }
+      });
+
+      // 搜尋框
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderList();
+      });
+
+      // 排序
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        renderList();
+      });
+
+      // 匯出資料 (JSON)
+      document.getElementById('exportDataBtn').addEventListener('click', () => {
+        try {
+          const jsonStr = DataService.exportAllData();
+          const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const dateStr = new Date().toISOString().slice(0, 10);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `hk-restaurants-backup-${dateStr}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('已成功匯出備份檔案');
+        } catch (err) {
+          console.error('匯出資料失敗:', err);
+          showToast('匯出資料失敗，請稍後再試');
+        }
+      });
+
+      // 匯入資料（觸發隱藏的檔案選擇器）
+      const importFileInput = document.getElementById('importFileInput');
+      document.getElementById('importDataBtn').addEventListener('click', () => {
+        importFileInput.value = '';
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const parsed = JSON.parse(event.target.result);
+            if (!Array.isArray(parsed)) {
+              showToast('檔案格式錯誤：內容必須為餐廳陣列');
+              return;
+            }
+            const isValid = parsed.every(item =>
+              item &&
+              typeof item === 'object' &&
+              typeof item.id === 'string' &&
+              item.id.trim().length > 0 &&
+              typeof item.name === 'string' &&
+              item.name.trim().length > 0 &&
+              Array.isArray(item.reviews)
+            );
+            if (!isValid) {
+              showToast('檔案格式錯誤：缺少必要的餐廳欄位');
+              return;
+            }
+
+            showConfirmDialog(
+              `確定要覆蓋現有資料，並還原共 ${parsed.length} 間餐廳資料嗎？`,
+              () => {
+                try {
+                  const count = DataService.importAllData(parsed);
+                  renderFilters();
+                  renderList();
+                  showToast(`已成功還原 ${count} 間餐廳資料`);
+                } catch (saveErr) {
+                  console.error('還原資料失敗:', saveErr);
+                  showToast(saveErr.message || '還原資料失敗');
+                }
+              }
+            );
+          } catch (err) {
+            console.error('解析 JSON 失敗:', err);
+            showToast('檔案格式錯誤，無法讀取 JSON 資料');
+          }
+        };
+
+        reader.onerror = () => {
+          showToast('讀取檔案失敗，請重新選擇');
+        };
+
+        reader.readAsText(file, 'utf-8');
+      });
+
+      // 新增評價表單提交
+      document.getElementById('reviewForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!state.selectedRestaurantId) return;
+
+        DataService.addReview(state.selectedRestaurantId, {
+          user: document.getElementById('revUser').value,
+          rating: document.getElementById('revRating').value,
+          tags: document.getElementById('revTags').value,
+          comment: document.getElementById('revComment').value
+        });
+
+        e.target.reset();
+        document.getElementById('revRating').value = '4';
+        renderDetail(state.selectedRestaurantId);
+        showToast('已成功發佈評價！');
+      });
+
+      // 新增餐廳表單提交
+      document.getElementById('addRestaurantForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const checkedService = document.querySelector('input[name="serviceType"]:checked');
+        const serviceType = checkedService ? checkedService.value : '堂食及外賣';
+
+        const created = DataService.saveRestaurant({
+          name: document.getElementById('addName').value,
+          region: document.getElementById('addRegion').value,
+          district: document.getElementById('addDistrict').value,
+          subArea: document.getElementById('addSubArea').value,
+          address: document.getElementById('addAddress').value,
+          cuisine: document.getElementById('addCuisine').value,
+          restaurantType: document.getElementById('addRestaurantType').value,
+          serviceType
+        });
+
+        e.target.reset();
+        syncFormDistrictOptions(addRegion.value, '東區');
+        showToast('已成功新增餐廳！');
+        switchView('detail', created.id);
+      });
+
+      renderFilters();
+      renderList();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
